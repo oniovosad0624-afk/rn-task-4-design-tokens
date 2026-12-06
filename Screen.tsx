@@ -2,6 +2,9 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { InvestHeader } from './InvestHeader';
+import { PlatformCard } from './PlatformCard';
+import { TaskTabBar } from './TaskTabBar';
 import { theme } from './theme';
 
 const COLOR_ENTRIES = Object.entries(theme.colors);
@@ -9,12 +12,6 @@ const SPACE_ENTRIES = Object.entries(theme.space);
 const RADIUS_ENTRIES = Object.entries(theme.radius);
 const TYPE_ENTRIES = Object.entries(theme.type);
 const SIZE_ENTRIES = Object.entries(theme.size);
-
-const REFACTORED = [
-  { name: 'InvestHeader', where: 'task-2', reads: 'colours, space, radius, size, type' },
-  { name: 'TaskTabBar', where: 'task-2', reads: 'colours, space, radius, size, type.micro' },
-  { name: 'PlatformCard', where: 'task-3', reads: 'colours, space, radius, size, type' },
-];
 
 export default function Task4Screen({ onBack }: { onBack: () => void }) {
   const insets = useSafeAreaInsets();
@@ -39,8 +36,9 @@ export default function Task4Screen({ onBack }: { onBack: () => void }) {
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.lede}>
-          One theme object — colours, space, radius, size, type. Three existing components read it
-          instead of hardcoding values, and each task folder keeps its own copy so it stands alone.
+          One theme object — colours, space, radius, size, type. The three refactored components
+          live in this folder beside it, so the refactor stands on its own: not one colour,
+          spacing step, radius, size or text style is hardcoded inside them.
         </Text>
 
         <Text style={styles.sectionTitle}>Colours</Text>
@@ -101,19 +99,29 @@ export default function Task4Screen({ onBack }: { onBack: () => void }) {
         </View>
 
         <Text style={styles.sectionTitle}>Refactored components</Text>
-        <View style={styles.block}>
-          {REFACTORED.map((item) => (
-            <View key={item.name} style={styles.refactorRow}>
-              <View style={styles.refactorCopy}>
-                <Text style={styles.refactorName}>{item.name}</Text>
-                <Text style={styles.scaleValue}>
-                  {item.where} · reads {item.reads}
-                </Text>
-              </View>
-              <MaterialCommunityIcons name="check" size={theme.size.iconXs} color={theme.colors.primary} />
-            </View>
-          ))}
+        <Text style={styles.lede}>
+          The real components, rendered straight from the theme.ts beside them. InvestHeader and
+          PlatformCard also read platformShadow(), which keeps shadow props for iOS and elevation
+          for Android.
+        </Text>
+
+        <View style={styles.showcaseHead}>
+          <Text style={styles.refactorName}>InvestHeader</Text>
+          <Text style={styles.scaleValue}>theme · platformShadow</Text>
         </View>
+        <InvestHeader />
+
+        <View style={styles.showcaseHead}>
+          <Text style={styles.refactorName}>PlatformCard</Text>
+          <Text style={styles.scaleValue}>theme · platformShadow</Text>
+        </View>
+        <PlatformCard />
+
+        <View style={styles.showcaseHead}>
+          <Text style={styles.refactorName}>TaskTabBar</Text>
+          <Text style={styles.scaleValue}>theme</Text>
+        </View>
+        <TaskTabBar />
       </ScrollView>
     </View>
   );
@@ -252,13 +260,11 @@ const styles = StyleSheet.create({
     color: theme.colors.text,
     flex: 1,
   },
-  refactorRow: {
+  showcaseHead: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: theme.space.xl,
-  },
-  refactorCopy: {
-    flex: 1,
+    gap: theme.space.md,
+    marginTop: theme.space.lg,
   },
   refactorName: {
     ...theme.type.note,
